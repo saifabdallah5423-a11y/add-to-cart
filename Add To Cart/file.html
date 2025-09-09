@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add to Cart Project</title>
+  <link rel="stylesheet" href="css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .Cart {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .Cart i {
+      font-size: 24px;
+    }
+
+    #numberProduct {
+      position: absolute;
+      top: -8px;
+      right: -10px;
+      background: red;
+      color: #fff;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 12px;
+    }
+
+    .productList {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+    }
+
+    .productList .item {
+      background: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .productList .item img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+    }
+
+    .productList .item .title {
+      margin: 10px 0;
+      font-weight: bold;
+    }
+
+    .productList .item .price {
+      color: green;
+      margin-bottom: 10px;
+    }
+
+    .productList .item button {
+      padding: 5px 10px;
+      border: none;
+      background: #333;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .cartTab {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 350px;
+      height: 100vh;
+      background: #fff;
+      box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
+      padding: 20px;
+      transition: right 0.3s;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+
+    .cartTab.active {
+      right: 0;
+    }
+
+    .cartTab .title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .cartTab .title h1 {
+      font-size: 20px;
+    }
+
+    .cartTab .item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      gap: 10px;
+    }
+
+    .cartTab .item img {
+      width: 50px;
+      height: 50px;
+    }
+
+    .cartTab .counter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cartTab .counter span {
+      cursor: pointer;
+      padding: 2px 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .delIcon i {
+      color: red;
+      cursor: pointer;
+    }
+
+    #close {
+      cursor: pointer;
+      color: red;
+    }
+  </style>
+
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <main>
+    <div class="container">
+      <header>
+        <div class="logo">PRODUCT LIST</div>
+        <div class="Cart">
+          <i id="cartLogo" class="fas fa-shopping-cart"></i>
+          <span id="numberProduct">0</span>
+        </div>
+      </header>
+
+      <div class="productList" id="productList">
+        <!-- Products will be injected here -->
+      </div>
+    </div>
+
+    <div class="cartTab" id="cartTab">
+      <div class="title">
+        <h1>Cart List</h1>
+        <i title="Click or press Esc to close" id="close" class="fas fa-times"></i>
+      </div>
+      <!-- Cart items will be dynamically added here -->
+    </div>
+  </main>
+
+  <script>
+    const products = [
+      { title: 'iPhone 13', price: 1000, img: '../images/4.png' },
+      { title: 'iPhone 14', price: 1200, img: '../images/4.png' },
+      { title: 'iPhone 15', price: 1400, img: '../images/4.png' },
+      { title: 'iPhone SE', price: 600, img: '../images/4.png' },
+      { title: 'iPhone X', price: 800, img: '../images/4.png' }
+    ];
+
+    const cart = [];
+
+    const productList = document.getElementById('productList');
+    const cartTab = document.getElementById('cartTab');
+    const numberProduct = document.getElementById('numberProduct');
+
+    // Render product list
+    products.forEach((product, index) => {
+      const item = document.createElement('div');
+      item.classList.add('item');
+      item.innerHTML = `
+        <img src="${product.img}" alt="">
+        <div class="title">${product.title}</div>
+        <div class="price">$${product.price}</div>
+        <button onclick="addToCart(${index})">Add To Cart</button>
+      `;
+      productList.appendChild(item);
+    });
+
+    function addToCart(index) {
+      const product = products[index];
+      const existing = cart.find(item => item.title === product.title);
+
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ ...product, quantity: 1 });
+      }
+
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartContent = cartTab.querySelectorAll('.item');
+      cartContent.forEach((el, i) => {
+        if (i > 0) el.remove(); // Keep title, remove others
+      });
+
+      cart.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.classList.add('item');
+        div.innerHTML = `
+          <img src="${item.img}" alt="">
+          <div class="title">${item.title}</div>
+          <div class="price">${item.price}</div>
+          <div class="counter">
+            <span onclick="changeQty(${i}, 1)">+</span>
+            <span>${item.quantity}</span>
+            <span onclick="changeQty(${i}, -1)">-</span>
+          </div>
+          <div class="delIcon">
+            <i class="fas fa-trash" onclick="removeItem(${i})"></i>
+          </div>
+        `;
+        cartTab.appendChild(div);
+      });
+
+      const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+      numberProduct.textContent = total;
+    }
+
+    function changeQty(index, change) {
+      cart[index].quantity += change;
+      if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+      }
+      updateCart();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    // Toggle cart
+    document.getElementById('cartLogo').addEventListener('click', () => {
+      cartTab.classList.add('active');
+    });
+
+    document.getElementById('close').addEventListener('click', () => {
+      cartTab.classList.remove('active');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        cartTab.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
